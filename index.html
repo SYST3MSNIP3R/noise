@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Noise Detection</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-car-crash"></i> Vehicle Noise Detection</h1>
+            <p>Real-time monitoring and analysis of vehicle sounds</p>
+        </header>
+
+        <main>
+            <section class="audio-controls">
+                <div class="status-indicator" id="status">
+                    <div class="pulse"></div>
+                    <span>Ready</span>
+                </div>
+                <button id="startBtn" class="btn primary">
+                    <i class="fas fa-microphone"></i> Start Detection
+                </button>
+                <button id="stopBtn" class="btn secondary" disabled>
+                    <i class="fas fa-stop"></i> Stop
+                </button>
+            </section>
+            <input type="file" id="audio">
+<button onclick="predict()">Check Vehicle</button>
+
+<div id="output"></div>
+
+            
+            <section class="camera-section">
+                <h2><i class="fas fa-camera"></i> Vehicle Camera Feed</h2>
+                <div class="camera-container">
+                    <div class="camera-feed">
+                        <video id="cameraFeed" autoplay playsinline></video>
+                        <canvas id="plateCanvas"></canvas>
+                    </div>
+                    <div class="camera-controls">
+                        <button id="captureBtn" class="btn primary">
+                            <i class="fas fa-camera"></i> Capture Plate
+                        </button>
+                        <button id="startCameraBtn" class="btn secondary">
+                            <i class="fas fa-video"></i> Start Camera
+                        </button>
+                    </div>
+                    <div class="plate-results">
+                        <h3>Detected Plate:</h3>
+                        <div class="plate-display" id="detectedPlate">No plate detected</div>
+                        <div class="plate-image-container">
+                            <img id="plateImage" src="" alt="Captured plate" style="display: none; max-width: 100%; margin-top: 1rem;">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fined Vehicles Section -->
+            <section class="fined-vehicles">
+                <div class="section-header">
+                    <h2><i class="fas fa-clipboard-list"></i> Fined Vehicles</h2>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <i class="fas fa-car-crash"></i>
+                            <div>
+                                <span class="stat-value" id="totalFines">0</span>
+                                <span class="stat-label">Total Fines</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-calendar-day"></i>
+                            <div>
+                                <span class="stat-value" id="todayFines">0</span>
+                                <span class="stat-label">Today's Fines</span>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-coins"></i>
+                            <div>
+                                <span class="stat-value" id="totalAmount">₹0</span>
+                                <span class="stat-label">Total Amount</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fines-table-container">
+                    <table class="fines-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Vehicle No.</th>
+                                <th>Type</th>
+                                <th>Time</th>
+                                <th>Violation</th>
+                                <th>Fine Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="finesList">
+                            <!-- Fines will be added here dynamically -->
+                            <tr class="no-fines">
+                                <td colspan="7">No fines issued yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Fine Details Modal -->
+        <div id="fineModal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h3>Issue New Fine</h3>
+                <form id="fineForm">
+                    <div class="form-group">
+                        <label for="vehicleNumber">Vehicle Number</label>
+                        <input type="text" id="vehicleNumber" required 
+                               placeholder="e.g., MH12AB1234" pattern="[A-Za-z]{2}[0-9]{1,2}[A-Za-z]{0,3}[0-9]{4}">
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleType">Vehicle Type</label>
+                        <select id="vehicleType" required>
+                            <option value="">Select Vehicle Type</option>
+                            <option value="car">Car</option>
+                            <option value="bike">Bike</option>
+                            <option value="truck">Truck</option>
+                            <option value="bus">Bus</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="violationType">Violation Type</label>
+                        <select id="violationType" required>
+                            <option value="">Select Violation</option>
+                            <option value="excessive_noise">Excessive Noise</option>
+                            <option value="modified_exhaust">Modified Exhaust</option>
+                            <option value="horn_violation">Horn Violation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fineAmount">Fine Amount (₹)</label>
+                        <input type="number" id="fineAmount" min="500" value="1000" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn secondary" id="cancelFine">Cancel</button>
+                        <button type="submit" class="btn primary">Issue Fine</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <p>© 2025 Vehicle Noise Detection System</p>
+                <div class="footer-links">
+                    <a href="#" class="btn-text">Privacy Policy</a>
+                    <a href="#" class="btn-text">Terms of Service</a>
+                    <a href="#" class="btn-text">Contact Support</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Add Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Add Roadway Background -->
+    <script src="roadway-background.js"></script>
+    <!-- Add Background Script -->
+    <script src="background.js"></script>
+    <!-- Add Dashboard Scripts -->
+    <script src="dashboard.js"></script>
+    <script src="camera.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Fine Issuance Modal -->
+    <div id="fineModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3><i class="fas fa-ticket-alt"></i> Issue Fine</h3>
+            <form id="fineForm">
+                <div class="form-group">
+                    <label for="plateNumber">License Plate:</label>
+                    <input type="text" id="plateNumber" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="violationType">Violation Type:</label>
+                    <select id="violationType" class="form-control" required>
+                        <option value="noise">Excessive Noise</option>
+                        <option value="exhaust">Illegal Exhaust Modification</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fineAmount">Fine Amount ($):</label>
+                    <input type="number" id="fineAmount" class="form-control" value="150" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes:</label>
+                    <textarea id="notes" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn secondary" id="cancelFine">Cancel</button>
+                    <button type="submit" class="btn danger">Issue Fine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
